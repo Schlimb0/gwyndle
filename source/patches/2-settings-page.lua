@@ -248,7 +248,12 @@ local function openSettings(on_close)
         win:close()
         UIManager:nextTick(function()
             local reader = liveReader()
-            if reader then reader:handleEvent(Event:new("ShowConfigMenu")) end
+            if reader then
+                -- The reading pop-up (2-reader-settings.lua), or KOReader's own menu without it.
+                if not reader:handleEvent(Event:new("ShowReaderSettings", "text")) then
+                    reader:handleEvent(Event:new("ShowConfigMenu"))
+                end
+            end
         end)
     end
 

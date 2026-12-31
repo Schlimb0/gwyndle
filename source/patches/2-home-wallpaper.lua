@@ -11,6 +11,7 @@ picture turns black or white to stay readable, the clock tile fills its half of
 the row (with a long date made smaller if it must be), and the faint picture in the library reaches behind the status bar.
 ]]
 
+local ffi = require("ffi")
 local Blitbuffer = require("ffi/blitbuffer")
 local DataStorage = require("datastorage")
 local Device = require("device")
@@ -102,25 +103,101 @@ local function areaOffset(pw, ph)
     return view.x, view.y
 end
 
+-- The finished picture is kept on disk, ready to be read straight into memory,
+-- because opening and resizing the original takes longer on every start. The first
+-- line says what it was made from, the second its colour type, and the last bytes
+-- show that it was written to the end.
+local COPY = PINS .. "/home-wallpaper.raw"
+local MARK = "home-wallpaper end\n"
+ffi.cdef([[size_t hw_fread(void *, size_t, size_t, void *) __asm__("fread");
+size_t hw_fwrite(const void *, size_t, size_t, void *) __asm__("fwrite");]])
+
+local function copyKey(file, ...)
+    local about = lfs.attributes(file) or {}
+    return table.concat({ "1", about.size or 0, about.modification or 0, ... }, " ") .. " " .. file
+end
+
+local function readCopy(key, w, h)
+    local f = io.open(COPY, "rb")
+    if not f then return nil end
+    local bb
+    local ok, whole = pcall(function()
+        if f:read("*l") ~= key then return false end
+        local kind = tonumber(f:read("*l"))
+        if not kind then return false end
+        bb = Blitbuffer.new(w, h, kind)
+        local size = tonumber(bb.stride) * h
+        return tonumber(ffi.C.hw_fread(bb.data, 1, size, f)) == size and f:read("*a") == MARK
+    end)
+    f:close()
+    if ok and whole then return bb end
+    if bb then bb:free() end
+    return nil
+end
+
+local waiting -- { key, bb }: a copy still to be written
+
+local function dropWaiting()
+    if waiting then waiting.bb:free() end
+    waiting = nil
+end
+
+-- Written under another name first, so that a half-written copy is never used.
+local function writeCopy()
+    if not waiting then return end
+    local key, bb, temp = waiting.key, waiting.bb, COPY .. ".new"
+    local ok, done = pcall(function()
+        local f = io.open(temp, "wb")
+        if not f then return false end
+        local size = tonumber(bb.stride) * bb:getHeight()
+        local good = f:write(key, "\n", bb:getType(), "\n")
+            and tonumber(ffi.C.hw_fwrite(bb.data, 1, size, f)) == size and f:write(MARK)
+        return f:close() and good and os.rename(temp, COPY)
+    end)
+    if not (ok and done) then
+        os.remove(temp)
+        logger.warn("home-wallpaper: could not save the ready-sized picture:", ok and "write failed" or done)
+    end
+    dropWaiting()
+end
+
+local function keepCopy(key, picture)
+    UIManager:unschedule(writeCopy)
+    dropWaiting()
+    waiting = { key = key, bb = picture:copy() }
+    UIManager:scheduleIn(3, writeCopy) -- not while someone is waiting for the screen
+end
+
+local function removeCopy()
+    UIManager:unschedule(writeCopy)
+    dropWaiting()
+    os.remove(COPY)
+end
+
 -- Fills the whole panel, zoomed about the centre, as pinsleep does. KOReader's
 -- area is then cut out of that, so the picture does not move on waking.
 local function render(orig, RenderImage)
     local file = currentPicture()
-    local picture = file and orig(RenderImage, file, false)
-    if not picture then return nil end
+    if not file then return nil end
     local panel = Screen.full_bb or Screen.bb
     local pw, ph = panel:getWidth(), panel:getHeight()
     local w, h = Screen:getWidth(), Screen:getHeight()
+    local ox, oy = areaOffset(pw, ph)
+    local key = copyKey(file, pw, ph, w, h, ox, oy)
+    local ready = readCopy(key, w, h)
+    if ready then return ready end
+    local picture = orig(RenderImage, file, false)
+    if not picture then return nil end
     local scale = math.max(pw / picture:getWidth(), ph / picture:getHeight())
     local sw = math.max(pw, math.floor(picture:getWidth() * scale + 0.5))
     local sh = math.max(ph, math.floor(picture:getHeight() * scale + 0.5))
     picture = RenderImage:scaleBlitBuffer(picture, sw, sh, true)
-    local ox, oy = areaOffset(pw, ph)
     local left = math.floor((sw - pw) / 2) + ox
     local top = math.floor((sh - ph) / 2) + oy
     local cut = Blitbuffer.new(w, h, picture:getType())
     cut:blitFrom(picture, 0, 0, left, top, w, h)
     picture:free()
+    safely("keeping the ready-sized picture", keepCopy, key, cut)
     return cut
 end
 
@@ -261,6 +338,7 @@ local function switchOff()
         end
         Store:flush()
     end
+    removeCopy()
     state:delSetting("before")
     save("enabled", false)
     redraw()

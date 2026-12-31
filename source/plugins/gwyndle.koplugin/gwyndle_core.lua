@@ -19,7 +19,9 @@ local Core = {
 local LAYOUT = "settings/simpleui/sui_settings.lua"
 -- Settings files our parts make, and the folders they fill.
 local OUR_FILES = { "settings/app-screen.lua", "settings/home-wallpaper.lua", "settings/pinsleep.lua" }
-local OUR_FOLDERS = { "pinsleep", "store" }
+local OUR_FOLDERS = { "pinsleep", "store", "speed" }
+-- Made by the wallpaper, also inside a pinsleep folder that was there before Gwyndle.
+local WALLPAPER_COPY = "pinsleep/home-wallpaper.raw"
 -- Cover pictures KOReader can make again; often very large.
 local NOT_BACKED_UP = { ["bookinfo_cache.sqlite3"] = true, ["bookinfo_cache.sqlite3-shm"] = true, ["bookinfo_cache.sqlite3-wal"] = true }
 
@@ -303,6 +305,7 @@ function Core.uninstall()
         for _, name in ipairs(OUR_FOLDERS) do
             if not had[name] then away(name) end
         end
+        away(WALLPAPER_COPY)
         state:saveSetting("all_back", true)
         state:flush()
     end
