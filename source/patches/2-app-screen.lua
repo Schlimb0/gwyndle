@@ -441,23 +441,6 @@ local function iconEntry(id)
     return { icon = app.icon, label = app.title, dim = app.waiting or nil }
 end
 
--- An app's icon. Gwyndle's is a colour picture, so it keeps its colours, also in night mode.
-local function drawIcon(id, size, color, tint)
-    local QAR = require("engines/sui_quickactions_render")
-    if id ~= "gwyndle" then return QAR.buildIcon(iconEntry(id), size, color, tint) end
-    local entry = iconEntry(id)
-    entry.dim = nil
-    local icon = QAR.buildIcon(entry, size, color)
-    local paint = icon.paintTo
-    function icon:paintTo(bb, x, y)
-        local s = Screen.night_mode and self:getSize()
-        if s then bb:invertRect(x, y, s.w, s.h) end
-        paint(self, bb, x, y)
-        if s then bb:invertRect(x, y, s.w, s.h) end
-    end
-    return icon
-end
-
 -- One icon with its name. Painted at the top left of its slot.
 local function buildCell(item, m, col_w)
     local QAR = require("engines/sui_quickactions_render")
@@ -473,12 +456,12 @@ local function buildCell(item, m, col_w)
     if item.folder then
         icon = TinyIcons:new{ size = math.floor(m.frame * 0.76) }
         for i = 1, math.min(9, #item.apps) do
-            icon[i] = drawIcon(item.apps[i], math.floor(m.frame * 0.2), color, tint)
+            icon[i] = QAR.buildIcon(iconEntry(item.apps[i]), math.floor(m.frame * 0.2), color, tint)
         end
         name = item.folder
         for _, id in ipairs(item.apps) do if new[id] then name = "• " .. item.folder break end end
     else
-        icon = drawIcon(item.app, dims.icon_sz, color, tint)
+        icon = QAR.buildIcon(iconEntry(item.app), dims.icon_sz, color, tint)
         name = (new[item.app] and "• " or "") .. apps[item.app].title
     end
     return VerticalGroup:new{
