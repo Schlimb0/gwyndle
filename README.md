@@ -1,4 +1,4 @@
-<img src="icon.svg" alt="" width="120">
+<img src="pictures/icon-round.png" alt="" width="160">
 
 # Gwyndle 0.1.0-beta
 
@@ -8,6 +8,12 @@ centre, a short Settings page, Back and Home buttons that are always on screen, 
 **Download:** the zip under [Releases](https://github.com/Schlimb0/gwyndle/releases), not the green Code button.
 
 **This is a test version.** Uninstalling puts your earlier settings back.
+
+<table><tr>
+<td width="33%" align="center" valign="top"><img src="pictures/home.jpg" alt="Home"><br><b>Home</b></td>
+<td width="33%" align="center" valign="top"><img src="pictures/apps.jpg" alt="Your apps"><br><b>Your apps</b><br>Who's Where, top left, is not in this release</td>
+<td width="33%" align="center" valign="top"><img src="pictures/control-centre.jpg" alt="Control centre"><br><b>Control centre</b></td>
+</tr></table>
 
 ## What you need
 
@@ -31,6 +37,8 @@ Kindle or KOReader version, Gwyndle warns you first and may not look or work rig
    - whether to turn off the External Keyboard plugin. Keep it on if you use a real keyboard with KOReader.
 7. KOReader restarts and opens on Home.
 
+<img src="pictures/install.png" alt="Gwyndle asks before it installs" width="280">
+
 If you tap Not now, you can install later from KOReader's menu: tools tab, page 2, Gwyndle.
 
 Nothing is changed until you tap Install. Your settings are copied to `koreader/gwyndle-backup` first. If you
@@ -44,6 +52,12 @@ you uninstall.
 - **Swipe left on Home**: your apps. Hold an app to move, hide or delete it.
 - **Tap the top edge** elsewhere: KOReader's own menu.
 - **Return to Kindle**, on the app page: closes KOReader.
+
+<table><tr>
+<td width="33%" align="center" valign="top"><img src="pictures/store.jpg" alt="Store"><br><b>Store</b></td>
+<td width="33%" align="center" valign="top"><img src="pictures/library.jpg" alt="Library"><br><b>Library</b></td>
+<td width="33%" align="center" valign="top"><img src="pictures/settings.jpg" alt="Settings"><br><b>Settings</b></td>
+</tr></table>
 
 ## Uninstall
 
@@ -80,6 +94,12 @@ If that does not help either:
 Off until you enter the link to a public Pinterest board: open Pinterest sleep on the app page. The Kindle then
 shows a random picture from the board while it sleeps, and Home can use the last one as its background.
 
+<table><tr>
+<td width="33%" align="center" valign="top"><img src="pictures/sleep.jpg" alt="A sleep picture"><br><b>A sleep picture</b></td>
+<td width="33%" align="center" valign="top"><img src="pictures/wallpaper-1.jpg" alt="Home with one picture"><br><b>Home with one picture</b></td>
+<td width="33%" align="center" valign="top"><img src="pictures/wallpaper-2.jpg" alt="Home with another"><br><b>Home with another</b></td>
+</tr></table>
+
 - Once, on the test Kindle, Amazon's own display program crashed while this was in use, and the power button
   stopped working until the Kindle was restarted. The cause is not known. If that happens to you, hold the power
   button for about 40 seconds to restart the Kindle, and switch the feature off.
@@ -107,6 +127,10 @@ only when you use it (Pinterest sleep then checks at most once a day).
 - [KOReader](https://github.com/koreader/koreader) and its contributors. Not included.
 
 Gwyndle is not made or endorsed by either project, by Amazon or by Pinterest.
+
+The bonfire is from Dark Souls and belongs to its makers. The book covers, wallpapers and other artwork in the
+screenshots belong to their owners. They are shown for illustration only, are not covered by Gwyndle's licence, and do
+not mean that their owners endorse Gwyndle.
 
 Gwyndle's own files are free software under the GNU General Public License, version 3 or later. They come with no
 warranty. See `LICENSE` and `THIRD-PARTY.md`.

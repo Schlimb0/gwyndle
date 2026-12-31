@@ -21,3 +21,10 @@ GPL version 3 allows GPL and AGPL version 3 programs to be combined.
   (streamlinehq.com). SimpleUI does not say on what terms it is used, so this one is not confirmed.
 
 The Gwyndle and Store icons were drawn for Gwyndle. Other icons are characters from fonts that come with KOReader.
+
+## Pictures on the GitHub page
+
+The bonfire is from Dark Souls and belongs to its makers. The book covers, wallpapers and other artwork in the
+screenshots belong to their owners. They are shown for illustration only, are not covered by Gwyndle's licence, and do
+not mean that their owners endorse Gwyndle.
+This covers everything in the `pictures` folder. None of it is in the download.
